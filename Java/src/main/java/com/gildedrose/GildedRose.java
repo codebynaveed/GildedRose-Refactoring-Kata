@@ -18,55 +18,72 @@ class GildedRose {
     }
 
     public void updateQuality() {
-        for (int i = 0; i < items.length; i++) {
-            if (!items[i].name.equals(AGED_BRIE)
-                    && !items[i].name.equals(BACKSTAGE_PASS)) {
-                if (items[i].quality > MIN_QUALITY) {
-                    if (!items[i].name.equals(SULFURAS)) {
-                        items[i].quality = items[i].quality - 1;
-                    }
-                }
-            } else {
-                if (items[i].quality < MAX_QUALITY) {
-                    items[i].quality = items[i].quality + 1;
-
-                    if (items[i].name.equals(BACKSTAGE_PASS)) {
-                        if (items[i].sellIn < BACKSTAGE_FIRST_THRESHOLD_DAYS) {
-                            if (items[i].quality < MAX_QUALITY) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-
-                        if (items[i].sellIn < BACKSTAGE_SECOND_THRESHOLD_DAYS) {
-                            if (items[i].quality < MAX_QUALITY) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (!items[i].name.equals(SULFURAS)) {
-                items[i].sellIn = items[i].sellIn - 1;
-            }
-
-            if (items[i].sellIn < EXPIRED_SELL_IN_THRESHOLD) {
-                if (!items[i].name.equals(AGED_BRIE)) {
-                    if (!items[i].name.equals(BACKSTAGE_PASS)) {
-                        if (items[i].quality > MIN_QUALITY) {
-                            if (!items[i].name.equals(SULFURAS)) {
-                                items[i].quality = items[i].quality - 1;
-                            }
-                        }
-                    } else {
-                        items[i].quality = items[i].quality - items[i].quality;
-                    }
-                } else {
-                    if (items[i].quality < MAX_QUALITY) {
-                        items[i].quality = items[i].quality + 1;
-                    }
-                }
-            }
+        for (Item item : items) {
+            updateItem(item);
         }
+    }
+
+    private void updateItem(Item item) {
+        if (item.name.equals(AGED_BRIE)) {
+            updateAgedBrie(item);
+        } else if (item.name.equals(BACKSTAGE_PASS)) {
+            updateBackstagePass(item);
+        } else if (item.name.equals(SULFURAS)) {
+            // Sulfuras never alters in quality or sellIn
+        } else {
+            updateStandardItem(item);
+        }
+    }
+
+    private void updateStandardItem(Item item) {
+        decreaseQuality(item);
+        decrementSellIn(item);
+
+        if (item.sellIn < EXPIRED_SELL_IN_THRESHOLD) {
+            decreaseQuality(item);
+        }
+    }
+
+    private void updateAgedBrie(Item item) {
+        increaseQuality(item);
+        decrementSellIn(item);
+
+        if (item.sellIn < EXPIRED_SELL_IN_THRESHOLD) {
+            increaseQuality(item);
+        }
+    }
+
+    private void updateBackstagePass(Item item) {
+        increaseQuality(item);
+
+        if (item.sellIn < BACKSTAGE_FIRST_THRESHOLD_DAYS) {
+            increaseQuality(item);
+        }
+
+        if (item.sellIn < BACKSTAGE_SECOND_THRESHOLD_DAYS) {
+            increaseQuality(item);
+        }
+
+        decrementSellIn(item);
+
+        if (item.sellIn < EXPIRED_SELL_IN_THRESHOLD) {
+            item.quality = MIN_QUALITY;
+        }
+    }
+
+    private void increaseQuality(Item item) {
+        if (item.quality < MAX_QUALITY) {
+            item.quality = item.quality + 1;
+        }
+    }
+
+    private void decreaseQuality(Item item) {
+        if (item.quality > MIN_QUALITY) {
+            item.quality = item.quality - 1;
+        }
+    }
+
+    private void decrementSellIn(Item item) {
+        item.sellIn = item.sellIn - 1;
     }
 }
